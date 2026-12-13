@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rekindle</title>
+<meta name="claude:search" content="Rekindle is a calm reading companion built around a five-minute reading timer. Start a session, keep a gentle reading streak, browse a monthly calendar and milestones, and save short journal notes. Warm cream and terracotta bookstore look, like a habit tracker crossed with a reading journal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF6F0;--tx:#2C221E;--mu:#6F6155;--ac:#D97736;--acd:#B4571F;--btx:#fff;--cd:#FFFDF9;--bd:#EAE1D6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;animation:fi .8s ease}
+@keyframes fi{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+#app{max-width:520px;margin:0 auto;padding:0 22px 110px;text-align:center}
+#main{outline:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0 14px;border-bottom:1px solid var(--bd);margin-bottom:34px}
+.hide{transition:opacity .6s,visibility .6s}body.imm .hide{opacity:0;visibility:hidden}
+.logo{font:500 1.55rem Lora,Georgia,serif;display:flex;align-items:center;gap:8px}.logo svg,.logo i{color:var(--ac);font-style:normal}
+.badge{font:inherit;font-size:.82rem;color:var(--mu);background:var(--cd);border:1px solid var(--bd);border-radius:99px;padding:7px 14px;cursor:pointer}.badge b{color:var(--acd);font-variant-numeric:tabular-nums}
+h1{font:400 clamp(2rem,8vw,2.7rem)/1.15 Lora,Georgia,serif;margin:10px 0 14px}h2{font:500 1.2rem Lora,Georgia,serif;margin:0}
+.eb{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin:0}.sub{color:var(--mu);margin:0 0 30px}.it{font:italic 1.05rem Lora,Georgia,serif;color:var(--mu);margin:0 0 22px}.sm{font-size:.85rem;color:var(--mu);margin:12px 0}.l{text-align:left}
+.ring{position:relative;width:min(74vw,290px);margin:0 auto 26px}.ring svg{display:block;transform:rotate(-90deg)}
+.trk{fill:none;stroke:var(--bd);stroke-width:3}.prg{fill:none;stroke:var(--ac);stroke-width:3;stroke-linecap:round;stroke-dasharray:816.8;transition:stroke-dashoffset .3s linear}
+.tc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tm{font-size:clamp(2.8rem,14vw,3.9rem);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.cap{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.btn{background:var(--acd);color:var(--btx);border:1px solid var(--acd);border-radius:14px;padding:15px 30px;font-weight:600;box-shadow:0 6px 18px rgba(180,87,31,.18);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.ghost{background:transparent;color:var(--tx);border-color:var(--bd);box-shadow:none}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;padding:8px}.lnk:disabled{opacity:.3}
+.quote{font:italic .95rem Lora,Georgia,serif;color:var(--mu);margin-top:48px;padding-top:26px;border-top:1px solid var(--bd)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;background:var(--bg);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;border:0;padding:10px 16px;color:var(--mu);font-size:.85rem;border-radius:10px}nav [aria-current]{color:var(--acd);font-weight:600;box-shadow:inset 0 -2px 0 var(--ac)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:20px;margin:16px 0;text-align:left;box-shadow:0 2px 10px rgba(60,40,20,.04)}.empty{text-align:center}.empty p{color:var(--mu)}
+.mt{display:flex;justify-content:space-between;align-items:center;gap:10px}.n{font-variant-numeric:tabular-nums;color:var(--mu);font-size:.85rem}.md{color:var(--acd);margin:8px 0 0;font-weight:500}.bk{font:italic 1rem Lora,serif;margin:4px 0}.card p{margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}.chip{background:var(--cd);border:1px solid var(--bd);border-radius:99px;padding:9px 16px;font-size:.9rem}.chip[aria-pressed=true]{background:var(--acd);border-color:var(--acd);color:var(--btx)}
+label{display:block;text-align:left;margin:16px 0;font-size:.9rem;color:var(--mu)}input,textarea{display:block;width:100%;margin-top:6px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit}
+.grid,.stats3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:20px 0}.stats3{margin:28px 0}
+.grid div,.stats3 div{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px 8px}b{display:block;font-size:1.9rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}.grid span,.stats3 span{font-size:.75rem;color:var(--mu)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.cal em{font-style:normal;font-size:.7rem;color:var(--mu)}.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:.85rem;font-variant-numeric:tabular-nums}.cal .on{background:var(--ac);color:var(--btx);font-weight:600}.cal .td{outline:1px solid var(--mu)}
+section>h2{text-align:left;margin:26px 0 8px}.ms{list-style:none;padding:0;margin:0;text-align:left}.ms li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--mu)}.ms span{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--bd)}.ms .ok{color:var(--tx)}.ms .ok span{background:var(--ac);border-color:var(--ac)}
+.sw{width:48px;height:28px;border-radius:99px;border:1px solid var(--bd);background:var(--bd);position:relative;padding:0}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--cd);transition:transform .25s}.sw[aria-checked=true]{background:var(--acd)}.sw[aria-checked=true] i{transform:translateX(20px)}
+.fade{animation:up .8s ease}summary{cursor:pointer;list-style:none;font:500 1.2rem Lora,Georgia,serif}summary::-webkit-details-marker{display:none}summary::after{content:"+";float:right;color:var(--mu)}details[open] summary::after{content:"–"}details[open] summary{margin-bottom:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="app"><header id="hd" class="hide"></header><main id="main" tabindex="-1"></main></div><nav id="nav" class="hide" aria-label="Main"></nav>
+<script>
+const $=s=>document.querySelector(s),KEY="rekindle:v1",AK="rekindle:active",MOODS=["Completely immersed","Relaxed","Distracted","Inspired","Just happy I started"],C=816.8;
+const dflt=()=>({v:1,sessions:[],settings:{goal:5,sound:false}});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dn=k=>{const[y,m,d]=k.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1&&Array.isArray(d.sessions)&&d.settings&&[5,10,15,20].includes(d.settings.goal))return d}catch(e){}
+try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+".bak",r)}catch(e){}return dflt()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const loadA=()=>{try{const a=JSON.parse(localStorage.getItem(AK));return a&&a.startedAt&&a.dur?a:null}catch(e){return null}};
+const saveA=()=>{try{A?localStorage.setItem(AK,JSON.stringify(A)):localStorage.removeItem(AK)}catch(e){}};
+let S=load(),A=loadA(),view="home",bo=false,mood="",rid=null,cr=false,now0=new Date(),calM=new Date(now0.getFullYear(),now0.getMonth(),1);
+
+function stats(){const ds=[...new Set(S.sessions.map(s=>s.date))].map(dn).sort((a,b)=>a-b);let best=0,run=0;
+ds.forEach((n,i)=>{run=i&&n-ds[i-1]===1?run+1:1;best=Math.max(best,run)});
+const t=dn(key(new Date()));let cur=0,i=ds.length-1;if(i>=0&&(ds[i]===t||ds[i]===t-1)){cur=1;while(i>0&&ds[i]-ds[i-1]===1){cur++;i--}}
+return{cur,best,n:S.sessions.length,min:Math.round(S.sessions.reduce((a,s)=>a+s.sec,0)/60),days:ds.length}}
+
+let ac,wl;
+function ensureAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}}
+function chime(){if(!S.settings.sound||!ac)return;try{[523.25,659.25,783.99].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.1)})}catch(e){}}
+async function lock(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
+function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
+const say=t=>{$("#live").textContent=t};
+const el=()=>A?(A.pausedAt||Date.now())-A.startedAt-A.pausedMs:0;
+
+function paint(){if(!A)return;const e=el(),run=A.phase==="run",s=run?Math.ceil(Math.max(0,A.dur*1000-e)/1000):Math.floor(e/1000),t=$("#t"),r=$("#r");
+if(t)t.textContent=fmt(s);if(r)r.style.strokeDashoffset=run?C*Math.min(1,e/(A.dur*1000)):0;document.title=A.phase==="done"?"Rekindle":fmt(s)+" · Rekindle"}
+function tick(){if(!A)return;if(A.phase==="run"&&el()>=A.dur*1000){complete();return}paint()}
+function complete(){A.phase="done";A.pausedAt=A.startedAt+A.pausedMs+A.dur*1000;saveA();
+if(!S.sessions.some(s=>s.id===A.sid)){S.sessions.push({id:A.sid,date:key(new Date(A.startedAt)),start:A.startedAt,sec:A.dur,goal:S.settings.goal});save()}
+unlock();chime();say("Session complete");render()}
+
+const ring=(t,c)=>`<div class="ring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="130" class="trk"/><circle id="r" cx="140" cy="140" r="130" class="prg" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="tc"><div id="t" class="tm">${t}</div><div class="cap">${c}</div></div></div>`;
+const V={
+home(){const g=S.settings.goal;return `<p class="eb hide">Your little reading ritual</p><h1>Let’s find your way back to reading.</h1><p class="sub hide">No pressure. No goals to chase. Just five minutes with a book.</p>${ring(fmt(g*60),"A moment for yourself")}<p class="it">${g===5?"Five minutes is enough to begin.":"Five minutes is enough to begin. The rest is a bonus."}</p><button class="btn" data-a="start">Start my ${g} minutes</button><p class="sm">A little reading goes a long way.</p><div class="quote hide">“You don’t need to finish a chapter. You just need to start.”</div>`},
+run(){const up=A.phase==="up",im=document.body.classList.contains("imm");return `<p class="eb hide" style="margin-bottom:24px">${up?"Keep going, gently":"Reading time"}</p>${ring("",up?"Reading":"Remaining")}<div class="row"><button class="btn" data-a="pause">${A.pausedAt?"Resume":"Pause"}</button>${up?`<button class="btn ghost" data-a="finish">Finish for today</button>`:`<button class="btn ghost" data-a="reset">Reset</button>`}</div><button class="lnk" data-a="imm">${im?"Exit immersive mode":"Immersive mode"}</button>`},
+done(){const s=stats();return `<div class="fade"><p class="eb">Session complete</p><h1>You did it. You showed up.</h1><p class="sub">Every reading journey starts somewhere. Today, you made that start.</p><div class="stats3"><div><b>${s.cur}</b><span>${s.cur===1?"day":"days"} in a row</span></div><div><b>${s.n}</b><span>sessions</span></div><div><b>${s.min}</b><span>minutes read</span></div></div><div class="row"><button class="btn" data-a="keep">Keep reading</button><button class="btn ghost" data-a="finish">Finish for today</button></div></div>`},
+reflect(){const l=[...S.sessions].reverse().find(s=>s.book);return `<p class="eb">A quiet moment</p><h1>How did your reading feel today?</h1><div class="chips" role="group" aria-label="Mood">${MOODS.map(m=>`<button class="chip" data-a="mood" data-v="${m}" aria-pressed="false">${m}</button>`).join("")}</div><label>What are you reading today?<input id="bk" maxlength="120" value="${esc(l?l.book:"")}"></label><label>Any thoughts you want to remember?<textarea id="nt" rows="4" maxlength="2000"></textarea></label><div class="row"><button class="btn" data-a="saveR">Save to my journal</button><button class="btn ghost" data-a="skipR">Skip</button></div><p class="sm">Totally optional. Your session is already counted.</p>`},
+journal(){const l=[...S.sessions].sort((a,b)=>b.start-a.start);return `<p class="eb">A little space for you</p><h1>Journal</h1>`+(l.length?l.map(s=>`<article class="card"><div class="mt"><span>${new Date(s.start).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><span class="n">${Math.max(1,Math.round(s.sec/60))} min</span></div>${s.mood?`<p class="md">${esc(s.mood)}</p>`:""}${s.book?`<p class="bk">${esc(s.book)}</p>`:""}${s.note?`<p>${esc(s.note)}</p>`:""}</article>`).join(""):`<div class="card empty"><h2>A new page, waiting.</h2><p>Your reading memories will gather here after your first session.</p></div>`)+`<p class="it">Every page is a fresh start.</p>`},
+progress(){const s=stats(),L=[["First session",s.n>=1],["3 reading days",s.days>=3],["7-day streak",s.best>=7],["30 reading days",s.days>=30],["10 hours of reading",s.min>=600]];
+return `<p class="eb">A little space for you</p><h1>Progress</h1><div class="grid"><div><b>${s.cur}</b><span>current streak</span></div><div><b>${s.best}</b><span>longest streak</span></div><div><b>${s.n}</b><span>sessions</span></div><div><b>${s.min}</b><span>minutes read</span></div><div><b>${s.days}</b><span>reading days</span></div></div>`+cal()+`<section><h2>Milestones</h2><ul class="ms">${L.map(([t,o])=>`<li class="${o?"ok":""}"><span></span>${t}${o?"":" · waiting"}</li>`).join("")}</ul></section><p class="it" style="margin-top:28px">Every page is a fresh start.</p>`},
+settings(){const t=S.settings;return `<p class="eb">Make it yours</p><h1>Settings</h1><section class="card"><h2>Daily reading time</h2><p class="sm l">Five minutes is enough. Longer is always optional. This is also your timer length.</p><div class="chips">${[5,10,15,20].map(g=>`<button class="chip" data-a="goal" data-v="${g}" aria-pressed="${t.goal===g}">${g} min</button>`).join("")}</div></section><section class="card"><div class="mt"><h2>Completion chime</h2><button class="sw" role="switch" aria-checked="${t.sound}" aria-label="Completion chime" data-a="sound"><i></i></button></div><p class="sm l">Off by default. One soft chime when your time is up.</p></section><section class="card"><details${bo?" open":""}><summary>Backup and restore</summary><p class="sm l">Saved only in this browser on this device. It doesn’t sync between devices.</p><textarea id="dt" rows="5" aria-label="Reading data"></textarea><div class="row"><button class="btn ghost" data-a="show">Show my data</button><button class="btn ghost" data-a="imp">Import from box</button></div><p id="msg" class="sm" aria-live="polite"></p>${cr?`<p class="sm l">This erases all sessions and journal entries. It can’t be undone.</p><div class="row"><button class="btn" data-a="rst2">Yes, erase everything</button><button class="btn ghost" data-a="rst0">Keep my data</button></div>`:`<button class="lnk" data-a="rst">Reset all data…</button>`}</details></section><section><h2>About Rekindle</h2><p class="sm l">A small reading companion. You don’t need to finish a chapter. You just need to start.</p></section>`}};
+function cal(){const y=calM.getFullYear(),m=calM.getMonth(),set=new Set(S.sessions.map(s=>s.date)),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),nw=new Date(),isc=y===nw.getFullYear()&&m===nw.getMonth(),td=key(nw);let c="";
+for(let i=0;i<f;i++)c+="<i></i>";for(let d=1;d<=n;d++){const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");c+=`<span class="${set.has(k)?"on":""} ${k===td?"td":""}">${d}</span>`}
+return `<section class="card"><div class="mt"><button class="lnk" data-a="cal" data-v="-1" aria-label="Previous month">‹</button><h2>${calM.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button class="lnk" data-a="cal" data-v="1" ${isc?"disabled":""} aria-label="Next month">›</button></div><div class="cal">${"SMTWTFS".split("").map(x=>`<em>${x}</em>`).join("")}${c}</div>${S.sessions.length?"":`<p class="sm" style="text-align:center">Your reading days will glow here.</p>`}</section>`}
+
+function render(f){const s=stats(),vn=view==="home"&&A?(A.phase==="done"?"done":"run"):view;
+$("#hd").innerHTML=`<div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Rekindle</div><button class="badge" data-a="go" data-v="progress" aria-label="Reading statistics"><b style="display:inline;font-size:inherit;font-weight:600">${s.cur}</b> ${s.cur===1?"day":"days"} of showing up</button>`;
+$("#nav").innerHTML=["home","journal","progress","settings"].map(v=>`<button data-a="go" data-v="${v}" ${view===v||(view==="reflect"&&v==="home")?'aria-current="page"':""}>${v[0].toUpperCase()+v.slice(1)}</button>`).join("");
+$("#main").innerHTML=V[vn]();if(!A)document.title="Rekindle";paint();
+const t=f==="main"?$("#main"):f&&$(f);t&&t.focus({preventScroll:true})}
+
+function act(a,v){switch(a){
+case"go":view=v;cr=false;bo=false;render("main");scrollTo(0,0);break;
+case"start":ensureAudio();A={startedAt:Date.now(),pausedAt:null,pausedMs:0,dur:S.settings.goal*60,sid:"s"+Date.now(),phase:"run"};saveA();lock();say("Reading started");render("[data-a=pause]");break;
+case"pause":if(A.pausedAt){A.pausedMs+=Date.now()-A.pausedAt;A.pausedAt=null;lock();say("Resumed")}else{A.pausedAt=Date.now();unlock();say("Paused")}saveA();render("[data-a=pause]");break;
+case"reset":A=null;saveA();unlock();document.body.classList.remove("imm");say("Timer reset");render();break;
+case"imm":document.body.classList.toggle("imm");render("[data-a=imm]");break;
+case"keep":A.pausedMs+=Date.now()-A.pausedAt;A.pausedAt=null;A.phase="up";saveA();lock();render("[data-a=pause]");break;
+case"finish":{const s=S.sessions.find(x=>x.id===A.sid);if(s)s.sec=Math.max(s.sec,Math.floor(el()/1000));save();rid=A.sid;A=null;saveA();unlock();document.body.classList.remove("imm");mood="";view="reflect";render("main");scrollTo(0,0);break}
+case"mood":mood=mood===v?"":v;document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===mood)));break;
+case"saveR":{const s=S.sessions.find(x=>x.id===rid);if(s){s.mood=mood;s.book=$("#bk").value.trim();s.note=$("#nt").value.trim()}save();view="journal";render("main");scrollTo(0,0);break}
+case"skipR":view="home";render("main");scrollTo(0,0);break;
+case"cal":calM=new Date(calM.getFullYear(),calM.getMonth()+Number(v),1);render("[data-a=cal]");break;
+case"goal":S.settings.goal=Number(v);save();render("main");break;
+case"sound":S.settings.sound=!S.settings.sound;save();if(S.settings.sound){ensureAudio();chime()}render("[data-a=sound]");break;
+case"show":{const t=$("#dt");t.value=JSON.stringify(S,null,1);t.select();$("#msg").textContent="Copy this text somewhere safe to keep a backup.";break}
+case"imp":try{const d=JSON.parse($("#dt").value);if(!d||d.v!==1||!Array.isArray(d.sessions))throw 0;
+const ss=d.sessions.filter(s=>s&&typeof s.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.start)&&Number.isFinite(s.sec)),st=d.settings||{};
+S={v:1,sessions:ss,settings:{goal:[5,10,15,20].includes(st.goal)?st.goal:5,sound:!!st.sound}};save();render();$("#msg").textContent="Imported "+ss.length+" sessions.";}catch(e){$("#msg").textContent="That doesn’t look like Rekindle data."}break;
+case"rst":cr=true;render("[data-a=rst2]");break;case"rst0":cr=false;render("main");break;
+case"rst2":S=dflt();A=null;save();saveA();cr=false;render("main");break}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("imm")){document.body.classList.remove("imm");render()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if(A&&!A.pausedAt&&A.phase!=="done")lock()}});
+addEventListener("storage",e=>{if(e.key===KEY||e.key===AK){S=load();A=loadA();render()}});
+document.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS")bo=e.target.open},true);render();setInterval(tick,250);tick();
+</script></body></html>
