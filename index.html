@@ -3,6 +3,7 @@
 <meta name="claude:search" content="Rekindle is a calm reading companion built around a five-minute reading timer. Start a session, keep a gentle reading streak, browse a monthly calendar and milestones, and save short journal notes. Warm cream and terracotta bookstore look, like a habit tracker crossed with a reading journal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#FAF6F0;--tx:#2C221E;--mu:#6F6155;--ac:#D97736;--acd:#B4571F;--btx:#fff;--cd:#FFFDF9;--bd:#EAE1D6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
@@ -23,7 +24,7 @@ h1{font:400 clamp(2rem,8vw,2.7rem)/1.15 Lora,Georgia,serif;margin:10px 0 14px}h2
 .tm{font-size:clamp(2.8rem,14vw,3.9rem);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.cap{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .btn{background:var(--acd);color:var(--btx);border:1px solid var(--acd);border-radius:14px;padding:15px 30px;font-weight:600;box-shadow:0 6px 18px rgba(180,87,31,.18);transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.ghost{background:transparent;color:var(--tx);border-color:var(--bd);box-shadow:none}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6;cursor:default}.ghost{background:transparent;color:var(--tx);border-color:var(--bd);box-shadow:none}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;padding:8px}.lnk:disabled{opacity:.3}
 .quote{font:italic .95rem Lora,Georgia,serif;color:var(--mu);margin-top:48px;padding-top:26px;border-top:1px solid var(--bd)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;background:var(--bg);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -38,12 +39,16 @@ label{display:block;text-align:left;margin:16px 0;font-size:.9rem;color:var(--mu
 section>h2{text-align:left;margin:26px 0 8px}.ms{list-style:none;padding:0;margin:0;text-align:left}.ms li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--mu)}.ms span{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--bd)}.ms .ok{color:var(--tx)}.ms .ok span{background:var(--ac);border-color:var(--ac)}
 .sw{width:48px;height:28px;border-radius:99px;border:1px solid var(--bd);background:var(--bd);position:relative;padding:0}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--cd);transition:transform .25s}.sw[aria-checked=true]{background:var(--acd)}.sw[aria-checked=true] i{transform:translateX(20px)}
 .fade{animation:up .8s ease}summary{cursor:pointer;list-style:none;font:500 1.2rem Lora,Georgia,serif}summary::-webkit-details-marker{display:none}summary::after{content:"+";float:right;color:var(--mu)}details[open] summary::after{content:"–"}details[open] summary{margin-bottom:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.er{color:#9b2c1f}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="app"><header id="hd" class="hide"></header><main id="main" tabindex="-1"></main></div><nav id="nav" class="hide" aria-label="Main"></nav>
 <script>
-const $=s=>document.querySelector(s),KEY="rekindle:v1",AK="rekindle:active",MOODS=["Completely immersed","Relaxed","Distracted","Inspired","Just happy I started"],C=816.8;
+const SB_URL="https://ahpxtedsoykogkytgmyn.supabase.co",SB_KEY="sb_publishable_O41lcZvh579sAMQJMheY6g_1U5HHBKw";
+let sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const $=s=>document.querySelector(s),KEY="rekindle:v1",AK="rekindle:active",MK="rekindle:moods",MOODS=["Completely immersed","Relaxed","Distracted","Inspired","Just happy I started"],C=816.8;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,PEND=new WeakMap();
 const dflt=()=>({v:1,sessions:[],settings:{goal:5,sound:false}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -54,12 +59,39 @@ try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+".bak",r)}ca
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const loadA=()=>{try{const a=JSON.parse(localStorage.getItem(AK));return a&&a.startedAt&&a.dur?a:null}catch(e){return null}};
 const saveA=()=>{try{A?localStorage.setItem(AK,JSON.stringify(A)):localStorage.removeItem(AK)}catch(e){}};
-let S=load(),A=loadA(),view="home",bo=false,mood="",rid=null,cr=false,now0=new Date(),calM=new Date(now0.getFullYear(),now0.getMonth(),1);
+const moods=()=>{try{return JSON.parse(localStorage.getItem(MK))||{}}catch(e){return{}}};
+const mk=s=>{if(!s.mood)return;const M=moods();M[s.id]=s.mood;try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+const skipped=()=>{try{return sessionStorage.getItem("rk:skip")}catch(e){return null}};
+let S=load(),A=loadA(),view="home",bo=false,mood="",rid=null,cr=false,now0=new Date(),calM=new Date(now0.getFullYear(),now0.getMonth(),1),U=null,am="login",init=true;
 
 function stats(){const ds=[...new Set(S.sessions.map(s=>s.date))].map(dn).sort((a,b)=>a-b);let best=0,run=0;
 ds.forEach((n,i)=>{run=i&&n-ds[i-1]===1?run+1:1;best=Math.max(best,run)});
 const t=dn(key(new Date()));let cur=0,i=ds.length-1;if(i>=0&&(ds[i]===t||ds[i]===t-1)){cur=1;while(i>0&&ds[i]-ds[i-1]===1){cur++;i--}}
 return{cur,best,n:S.sessions.length,min:Math.round(S.sessions.reduce((a,s)=>a+s.sec,0)/60),days:ds.length}}
+
+/* ---------- Supabase sync ---------- */
+const mins=s=>Math.max(1,Math.round(s.sec/60));
+function push(s){const p=(async()=>{
+const{data,error}=await sb.from("reading_entries").insert({user_id:U.id,book_title:s.book||"",minutes:mins(s),note:s.note||"",read_on:s.date,created_at:new Date(s.start).toISOString()}).select("id").single();
+if(error)throw error;const old=s.id;s.id=data.id;if(A&&A.sid===old){A.sid=data.id;saveA()}if(rid===old)rid=data.id;mk(s);save()})();
+PEND.set(s,p);p.catch(()=>say("Saved on this device. It will sync next time you open Rekindle.")).finally(()=>PEND.delete(s));return p}
+async function upd(s){if(!U)return;try{const p=PEND.get(s);if(p)await p;if(!UUID.test(s.id))return;
+const{error}=await sb.from("reading_entries").update({minutes:mins(s),book_title:s.book||"",note:s.note||""}).eq("id",s.id);if(error)throw error}catch(e){say("Couldn’t sync that change. It’s saved on this device.")}}
+async function prog(){if(!U)return;const s=stats(),last=S.sessions.reduce((m,x)=>x.date>m?x.date:m,"");
+const{error}=await sb.from("user_progress").upsert({user_id:U.id,current_streak:s.cur,longest_streak:s.best,last_read_on:last||null,total_minutes:s.min,weekly_goal_minutes:S.settings.goal*7,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+if(error)say("Couldn’t sync your progress.")}
+async function pull(){const uid=U.id;say("Syncing your reading");
+const[e,p]=await Promise.all([sb.from("reading_entries").select("*").order("read_on",{ascending:false}).order("created_at",{ascending:false}).limit(1000),sb.from("user_progress").select("*").maybeSingle()]);
+if(e.error||p.error){say("Couldn’t sync. Your reading is saved on this device.");if(view==="auth"){view="home";render("main")}return}
+if(!U||U.id!==uid)return;const M=moods();
+const remote=e.data.map(r=>({id:r.id,date:r.read_on,start:Date.parse(r.created_at),sec:r.minutes*60,goal:S.settings.goal,book:r.book_title||"",note:r.note||"",mood:M[r.id]||""}));
+const local=S.sessions.filter(s=>!UUID.test(s.id));S.sessions=remote.concat(local);
+if(p.data){const g=p.data.weekly_goal_minutes/7;if([5,10,15,20].includes(g))S.settings.goal=g}
+save();if(view==="auth")view="home";render("main");
+await Promise.all(local.filter(s=>!PEND.has(s)).map(s=>push(s).catch(()=>{})));prog();say("Your reading is synced")}
+async function onSession(ses){const u=ses?ses.user:null;
+if(!u){if(U){U=null;S.sessions=[];save();view="auth";render("main")}else if(init&&!A&&!skipped()){view="auth";render("main")}init=false;return}
+init=false;if(U&&U.id===u.id)return;U=u;await pull()}
 
 let ac,wl;
 function ensureAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}}
@@ -73,7 +105,7 @@ function paint(){if(!A)return;const e=el(),run=A.phase==="run",s=run?Math.ceil(M
 if(t)t.textContent=fmt(s);if(r)r.style.strokeDashoffset=run?C*Math.min(1,e/(A.dur*1000)):0;document.title=A.phase==="done"?"Rekindle":fmt(s)+" · Rekindle"}
 function tick(){if(!A)return;if(A.phase==="run"&&el()>=A.dur*1000){complete();return}paint()}
 function complete(){A.phase="done";A.pausedAt=A.startedAt+A.pausedMs+A.dur*1000;saveA();
-if(!S.sessions.some(s=>s.id===A.sid)){S.sessions.push({id:A.sid,date:key(new Date(A.startedAt)),start:A.startedAt,sec:A.dur,goal:S.settings.goal});save()}
+if(!S.sessions.some(s=>s.id===A.sid)){const o={id:A.sid,date:key(new Date(A.startedAt)),start:A.startedAt,sec:A.dur,goal:S.settings.goal};S.sessions.push(o);save();if(U){push(o).catch(()=>{});prog()}}
 unlock();chime();say("Session complete");render()}
 
 const ring=(t,c)=>`<div class="ring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="130" class="trk"/><circle id="r" cx="140" cy="140" r="130" class="prg" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="tc"><div id="t" class="tm">${t}</div><div class="cap">${c}</div></div></div>`;
@@ -85,7 +117,8 @@ reflect(){const l=[...S.sessions].reverse().find(s=>s.book);return `<p class="eb
 journal(){const l=[...S.sessions].sort((a,b)=>b.start-a.start);return `<p class="eb">A little space for you</p><h1>Journal</h1>`+(l.length?l.map(s=>`<article class="card"><div class="mt"><span>${new Date(s.start).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><span class="n">${Math.max(1,Math.round(s.sec/60))} min</span></div>${s.mood?`<p class="md">${esc(s.mood)}</p>`:""}${s.book?`<p class="bk">${esc(s.book)}</p>`:""}${s.note?`<p>${esc(s.note)}</p>`:""}</article>`).join(""):`<div class="card empty"><h2>A new page, waiting.</h2><p>Your reading memories will gather here after your first session.</p></div>`)+`<p class="it">Every page is a fresh start.</p>`},
 progress(){const s=stats(),L=[["First session",s.n>=1],["3 reading days",s.days>=3],["7-day streak",s.best>=7],["30 reading days",s.days>=30],["10 hours of reading",s.min>=600]];
 return `<p class="eb">A little space for you</p><h1>Progress</h1><div class="grid"><div><b>${s.cur}</b><span>current streak</span></div><div><b>${s.best}</b><span>longest streak</span></div><div><b>${s.n}</b><span>sessions</span></div><div><b>${s.min}</b><span>minutes read</span></div><div><b>${s.days}</b><span>reading days</span></div></div>`+cal()+`<section><h2>Milestones</h2><ul class="ms">${L.map(([t,o])=>`<li class="${o?"ok":""}"><span></span>${t}${o?"":" · waiting"}</li>`).join("")}</ul></section><p class="it" style="margin-top:28px">Every page is a fresh start.</p>`},
-settings(){const t=S.settings;return `<p class="eb">Make it yours</p><h1>Settings</h1><section class="card"><h2>Daily reading time</h2><p class="sm l">Five minutes is enough. Longer is always optional. This is also your timer length.</p><div class="chips">${[5,10,15,20].map(g=>`<button class="chip" data-a="goal" data-v="${g}" aria-pressed="${t.goal===g}">${g} min</button>`).join("")}</div></section><section class="card"><div class="mt"><h2>Completion chime</h2><button class="sw" role="switch" aria-checked="${t.sound}" aria-label="Completion chime" data-a="sound"><i></i></button></div><p class="sm l">Off by default. One soft chime when your time is up.</p></section><section class="card"><details${bo?" open":""}><summary>Backup and restore</summary><p class="sm l">Saved only in this browser on this device. It doesn’t sync between devices.</p><textarea id="dt" rows="5" aria-label="Reading data"></textarea><div class="row"><button class="btn ghost" data-a="show">Show my data</button><button class="btn ghost" data-a="imp">Import from box</button></div><p id="msg" class="sm" aria-live="polite"></p>${cr?`<p class="sm l">This erases all sessions and journal entries. It can’t be undone.</p><div class="row"><button class="btn" data-a="rst2">Yes, erase everything</button><button class="btn ghost" data-a="rst0">Keep my data</button></div>`:`<button class="lnk" data-a="rst">Reset all data…</button>`}</details></section><section><h2>About Rekindle</h2><p class="sm l">A small reading companion. You don’t need to finish a chapter. You just need to start.</p></section>`}};
+auth(){const s=am==="signup";return `<p class="eb">Keep your place</p><h1>${s?"Create your account":"Welcome back"}</h1><p class="sub">${s?"Your sessions and journal will follow you to any device.":"Log in to bring your reading with you."}</p><form id="af" class="card"><label>Email<input id="em" type="email" autocomplete="email" required></label><label>Password<input id="pw" type="password" minlength="6" autocomplete="${s?"new-password":"current-password"}" required></label><div class="row"><button class="btn" type="submit">${s?"Create account":"Log in"}</button></div><p id="amsg" class="sm er" aria-live="polite"></p><button type="button" class="lnk" data-a="amode">${s?"I already have an account":"Create an account"}</button></form><button class="lnk" data-a="skip">Continue without an account</button>`},
+settings(){const t=S.settings;return `<p class="eb">Make it yours</p><h1>Settings</h1><section class="card"><h2>Daily reading time</h2><p class="sm l">Five minutes is enough. Longer is always optional. This is also your timer length.</p><div class="chips">${[5,10,15,20].map(g=>`<button class="chip" data-a="goal" data-v="${g}" aria-pressed="${t.goal===g}">${g} min</button>`).join("")}</div></section><section class="card"><div class="mt"><h2>Completion chime</h2><button class="sw" role="switch" aria-checked="${t.sound}" aria-label="Completion chime" data-a="sound"><i></i></button></div><p class="sm l">Off by default. One soft chime when your time is up.</p></section><section class="card"><h2>Account</h2>${U?`<p class="sm l">Signed in as ${esc(U.email)}. Your sessions sync across your devices.</p><button class="btn ghost" data-a="logout">Log out</button>`:`<p class="sm l">Log in to keep your reading on every device.</p><button class="btn ghost" data-a="go" data-v="auth">Log in or sign up</button>`}</section><section class="card"><details${bo?" open":""}><summary>Backup and restore</summary><p class="sm l">${U?"Your reading syncs to your account. You can also keep a copy here.":"Saved only in this browser on this device. It doesn’t sync between devices."}</p><textarea id="dt" rows="5" aria-label="Reading data"></textarea><div class="row"><button class="btn ghost" data-a="show">Show my data</button><button class="btn ghost" data-a="imp">Import from box</button></div><p id="msg" class="sm" aria-live="polite"></p>${cr?`<p class="sm l">This erases all sessions and journal entries${U?" from this device and your account":""}. It can’t be undone.</p><div class="row"><button class="btn" data-a="rst2">Yes, erase everything</button><button class="btn ghost" data-a="rst0">Keep my data</button></div>`:`<button class="lnk" data-a="rst">Reset all data…</button>`}</details></section><section><h2>About Rekindle</h2><p class="sm l">A small reading companion. You don’t need to finish a chapter. You just need to start.</p></section>`}};
 function cal(){const y=calM.getFullYear(),m=calM.getMonth(),set=new Set(S.sessions.map(s=>s.date)),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),nw=new Date(),isc=y===nw.getFullYear()&&m===nw.getMonth(),td=key(nw);let c="";
 for(let i=0;i<f;i++)c+="<i></i>";for(let d=1;d<=n;d++){const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");c+=`<span class="${set.has(k)?"on":""} ${k===td?"td":""}">${d}</span>`}
 return `<section class="card"><div class="mt"><button class="lnk" data-a="cal" data-v="-1" aria-label="Previous month">‹</button><h2>${calM.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button class="lnk" data-a="cal" data-v="1" ${isc?"disabled":""} aria-label="Next month">›</button></div><div class="cal">${"SMTWTFS".split("").map(x=>`<em>${x}</em>`).join("")}${c}</div>${S.sessions.length?"":`<p class="sm" style="text-align:center">Your reading days will glow here.</p>`}</section>`}
@@ -97,28 +130,44 @@ $("#main").innerHTML=V[vn]();if(!A)document.title="Rekindle";paint();
 const t=f==="main"?$("#main"):f&&$(f);t&&t.focus({preventScroll:true})}
 
 function act(a,v){switch(a){
-case"go":view=v;cr=false;bo=false;render("main");scrollTo(0,0);break;
+case"go":view=v==="auth"&&U?"home":v;cr=false;bo=false;render("main");scrollTo(0,0);break;
 case"start":ensureAudio();A={startedAt:Date.now(),pausedAt:null,pausedMs:0,dur:S.settings.goal*60,sid:"s"+Date.now(),phase:"run"};saveA();lock();say("Reading started");render("[data-a=pause]");break;
 case"pause":if(A.pausedAt){A.pausedMs+=Date.now()-A.pausedAt;A.pausedAt=null;lock();say("Resumed")}else{A.pausedAt=Date.now();unlock();say("Paused")}saveA();render("[data-a=pause]");break;
 case"reset":A=null;saveA();unlock();document.body.classList.remove("imm");say("Timer reset");render();break;
 case"imm":document.body.classList.toggle("imm");render("[data-a=imm]");break;
 case"keep":A.pausedMs+=Date.now()-A.pausedAt;A.pausedAt=null;A.phase="up";saveA();lock();render("[data-a=pause]");break;
-case"finish":{const s=S.sessions.find(x=>x.id===A.sid);if(s)s.sec=Math.max(s.sec,Math.floor(el()/1000));save();rid=A.sid;A=null;saveA();unlock();document.body.classList.remove("imm");mood="";view="reflect";render("main");scrollTo(0,0);break}
+case"finish":{const s=S.sessions.find(x=>x.id===A.sid);if(s){s.sec=Math.max(s.sec,Math.floor(el()/1000));upd(s)}save();prog();rid=A.sid;A=null;saveA();unlock();document.body.classList.remove("imm");mood="";view="reflect";render("main");scrollTo(0,0);break}
 case"mood":mood=mood===v?"":v;document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===mood)));break;
-case"saveR":{const s=S.sessions.find(x=>x.id===rid);if(s){s.mood=mood;s.book=$("#bk").value.trim();s.note=$("#nt").value.trim()}save();view="journal";render("main");scrollTo(0,0);break}
+case"saveR":{const s=S.sessions.find(x=>x.id===rid);if(s){s.mood=mood;s.book=$("#bk").value.trim();s.note=$("#nt").value.trim();mk(s);upd(s)}save();view="journal";render("main");scrollTo(0,0);break}
 case"skipR":view="home";render("main");scrollTo(0,0);break;
 case"cal":calM=new Date(calM.getFullYear(),calM.getMonth()+Number(v),1);render("[data-a=cal]");break;
-case"goal":S.settings.goal=Number(v);save();render("main");break;
+case"goal":S.settings.goal=Number(v);save();prog();render("main");break;
 case"sound":S.settings.sound=!S.settings.sound;save();if(S.settings.sound){ensureAudio();chime()}render("[data-a=sound]");break;
+case"amode":am=am==="login"?"signup":"login";render("main");break;
+case"skip":try{sessionStorage.setItem("rk:skip","1")}catch(e){}view="home";render("main");scrollTo(0,0);break;
+case"logout":sb&&sb.auth.signOut();break;
 case"show":{const t=$("#dt");t.value=JSON.stringify(S,null,1);t.select();$("#msg").textContent="Copy this text somewhere safe to keep a backup.";break}
 case"imp":try{const d=JSON.parse($("#dt").value);if(!d||d.v!==1||!Array.isArray(d.sessions))throw 0;
-const ss=d.sessions.filter(s=>s&&typeof s.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.start)&&Number.isFinite(s.sec)),st=d.settings||{};
-S={v:1,sessions:ss,settings:{goal:[5,10,15,20].includes(st.goal)?st.goal:5,sound:!!st.sound}};save();render();$("#msg").textContent="Imported "+ss.length+" sessions.";}catch(e){$("#msg").textContent="That doesn’t look like Rekindle data."}break;
+let ss=d.sessions.filter(s=>s&&typeof s.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.start)&&Number.isFinite(s.sec)),st=d.settings||{};
+const settings={goal:[5,10,15,20].includes(st.goal)?st.goal:5,sound:!!st.sound};
+if(U){const have=new Set(S.sessions.map(s=>s.id));ss=ss.filter(s=>!have.has(s.id)).map((s,i)=>({...s,id:"i"+Date.now()+i}));S.sessions=S.sessions.concat(ss);S.settings=settings}
+else S={v:1,sessions:ss,settings};
+save();render();$("#msg").textContent="Imported "+ss.length+" sessions.";if(U){ss.forEach(s=>push(s).catch(()=>{}));prog()}}catch(e){$("#msg").textContent="That doesn’t look like Rekindle data."}break;
 case"rst":cr=true;render("[data-a=rst2]");break;case"rst0":cr=false;render("main");break;
-case"rst2":S=dflt();A=null;save();saveA();cr=false;render("main");break}}
+case"rst2":S=dflt();A=null;save();saveA();cr=false;render("main");if(U)sb.from("reading_entries").delete().eq("user_id",U.id).then(()=>prog());break}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
+document.addEventListener("submit",async e=>{if(e.target.id!=="af")return;e.preventDefault();
+const m=$("#amsg"),b=e.target.querySelector("button[type=submit]"),em=$("#em").value.trim(),pw=$("#pw").value;m.className="sm er";m.textContent="";
+if(!sb){m.textContent="Couldn’t reach the sign-in service. Check your connection and reload.";return}
+b.disabled=true;
+try{const r=am==="login"?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+if(r.error)m.textContent=r.error.message;
+else if(am==="signup"&&!r.data.session){m.className="sm";m.textContent="Check your email to confirm your account, then log in."}}
+catch(err){m.textContent="Couldn’t reach the sign-in service. Check your connection and try again."}
+b.disabled=false});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("imm")){document.body.classList.remove("imm");render()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if(A&&!A.pausedAt&&A.phase!=="done")lock()}});
 addEventListener("storage",e=>{if(e.key===KEY||e.key===AK){S=load();A=loadA();render()}});
 document.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS")bo=e.target.open},true);render();setInterval(tick,250);tick();
+if(sb)sb.auth.onAuthStateChange((_e,ses)=>{setTimeout(()=>onSession(ses),0)});
 </script></body></html>
